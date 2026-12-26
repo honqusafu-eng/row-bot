@@ -890,11 +890,17 @@ test('Conversation actions rename, pin, and export through one recoverable overl
     'Retained conversation actions draft',
   );
 
+  const late = info.repeatEachIndex * 400;
+  await page.route('**/api/v1/outputs*', async (route) => {
+    await new Promise((done) => setTimeout(done, late));
+    await route.continue();
+  });
   await openConversation(page, conversation);
   await expect(
     page.getByRole('heading', { name: renamed, exact: true }),
   ).toBeVisible();
   await revealContextControl(page, 'Conversation actions');
+  console.log('ZZ outputs late by', late);
   await page
     .getByRole('button', { name: 'Conversation actions', exact: true })
     .click();
